@@ -2,6 +2,9 @@
 set -euo pipefail
 
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -f "$HOME/.gjc/catalogue-projects.json" && -f "$HOME/.local/share/gjc-shared-session/runtime.json" ]]; then
+  exec bash "$source_root/install-desktop-numbering.sh" "$@"
+fi
 root="${CODEX_PROJECT_SESSION_BROWSER_ROOT:-$HOME/.local/share/codex-project-session-browser}"
 unit_dir="$HOME/.config/systemd/user"
 

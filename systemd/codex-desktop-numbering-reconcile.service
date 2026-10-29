@@ -1,0 +1,9 @@
+[Unit]
+Description=Reapply and verify desktop numeric ordering after app package updates
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/codex-project-session-browser/desktop-app-numbering.env
+ExecStart=/usr/bin/python3 %h/.local/share/codex-desktop-numbering/manager/desktop_app_manager.py reconcile
+TimeoutStartSec=5min
+UMask=0077

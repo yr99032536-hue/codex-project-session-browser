@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch the official desktop package for changes to runtime components
+
+[Path]
+PathChanged=/usr/lib/chatgpt/resources/app.asar
+PathChanged=/usr/lib/chatgpt/ChatGPT
+PathChanged=/usr/lib/chatgpt/resources/codex
+PathChanged=/usr/lib/chatgpt/resources/codex-code-mode-host
+PathChanged=/usr/lib/chatgpt/version
+Unit=codex-desktop-numbering-reconcile.service
+
+[Install]
+WantedBy=default.target

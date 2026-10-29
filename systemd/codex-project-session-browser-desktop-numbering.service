@@ -1,0 +1,14 @@
+[Unit]
+Description=Mirror shared CLI conversation numbers into Codex desktop titles
+Conflicts=codex-project-session-browser-numbering.service
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/codex-project-session-browser/desktop-numbering.env
+ExecStart=/usr/bin/python3 %h/.local/share/codex-project-picker/manager/desktop_numbering.py --caller-thread-id ${CALLER_THREAD_ID} --sort-projects
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

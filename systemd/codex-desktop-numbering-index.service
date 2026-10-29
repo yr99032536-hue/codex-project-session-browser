@@ -1,0 +1,13 @@
+[Unit]
+Description=Publish the existing CLI numbers for the desktop renderer without modifying chats
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/codex-project-session-browser/desktop-app-numbering.env
+ExecStart=/usr/bin/python3 %h/.local/share/codex-desktop-numbering/manager/desktop_renderer_index.py --watch --caller-thread-id ${CALLER_THREAD_ID} --output %h/.local/share/codex-project-picker/desktop-numbering-index.json
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

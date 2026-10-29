@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check shell syntax
-        run: bash -n install.sh install-systemd-timer.sh install-session-numbering.sh uninstall.sh manager/*.sh tests/*.sh
+        run: bash -n install.sh install-systemd-timer.sh install-session-numbering.sh install-desktop-numbering.sh install-desktop-app-numbering.sh uninstall.sh manager/*.sh tests/*.sh
       - name: Test update manager
         run: |
           ./tests/refresh-patch.sh
@@ -19,6 +19,12 @@ jobs:
           ./tests/update-and-verify.sh
           ./tests/rebuild-failure.sh
           python3 -m unittest discover -s tests -p 'test_*.py'
+          node --test tests/desktop-numeric-sort.test.mjs tests/desktop-numbering-host.test.cjs
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - name: Test shared CLI numbering export
+        run: bun test tests/export-resume-numbering.test.ts
       - name: Verify compatibility manifest
         run: |
           while IFS=$'\t' read -r version expected_sha patch_path; do

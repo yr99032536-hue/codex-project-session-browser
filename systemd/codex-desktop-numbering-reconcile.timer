@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry desktop numeric ordering preparation after updates
+
+[Timer]
+OnActiveSec=2min
+OnUnitActiveSec=10min
+RandomizedDelaySec=30
+Unit=codex-desktop-numbering-reconcile.service
+
+[Install]
+WantedBy=timers.target
