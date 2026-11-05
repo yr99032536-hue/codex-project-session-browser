@@ -42,6 +42,21 @@ check bwrap test -x "$package_dir/codex-resources/bwrap"
 if [[ -x "$real_target" ]]; then
   binary_version="$("$real_target" --version 2>/dev/null || true)"
   check binary-version test "$binary_version" = "codex-cli $version"
+  if [[ -f "$manager/settings-audit.py" ]]; then
+    audit_python=""
+    for candidate in python3.12 python3.11 python3; do
+      if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
+        audit_python="$candidate"
+        break
+      fi
+    done
+    if [[ -n "$audit_python" ]]; then
+      check settings "$audit_python" "$manager/settings-audit.py" "$real_target"
+    else
+      printf 'settings: FAILED (Python 3.11 or newer is required)\n' >&2
+      status=1
+    fi
+  fi
 fi
 
 exit "$status"

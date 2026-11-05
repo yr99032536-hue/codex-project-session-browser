@@ -14,6 +14,7 @@ trap cleanup EXIT
 
 mkdir -p "$manager" "$package/bin" "$package/codex-path" "$package/codex-resources" "$test_root/bin" "$official"
 install -m 0755 "$project_root/manager/doctor.sh" "$manager/doctor.sh"
+printf 'import tomllib\nprint("fixture settings parsed")\n' > "$manager/settings-audit.py"
 touch "$test_root/bin/codex-upstream"
 chmod +x "$test_root/bin/codex-upstream"
 ln -s "$manager/dispatch.sh" "$test_root/bin/codex"
