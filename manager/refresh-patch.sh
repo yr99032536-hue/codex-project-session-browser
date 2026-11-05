@@ -33,6 +33,17 @@ if [[ "$base_url" == https://* ]]; then
   curl_args+=(--proto '=https' --tlsv1.2)
 fi
 
+# Resolve main to its current commit before reading raw files. The branch URL
+# can be cached after a new compatibility patch has already been published.
+# Custom mirrors and file fixtures keep their existing behavior.
+if [[ "$base_url" == "https://raw.githubusercontent.com/yr99032536-hue/codex-project-session-browser/main" ]]; then
+  api_response="$(curl "${curl_args[@]}" https://api.github.com/repos/yr99032536-hue/codex-project-session-browser/commits/main 2>/dev/null || true)"
+  revision="$(printf '%s' "$api_response" | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{try{process.stdout.write(JSON.parse(s).sha||"")}catch{}})' 2>/dev/null || true)"
+  if [[ "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+    base_url="https://raw.githubusercontent.com/yr99032536-hue/codex-project-session-browser/$revision"
+  fi
+fi
+
 if ! curl "${curl_args[@]}" "$base_url/patches/manifest.tsv" --output "$manifest_tmp"; then
   printf 'warning: compatibility manifest could not be downloaded; keeping the local patch\n' >&2
   exit 0
