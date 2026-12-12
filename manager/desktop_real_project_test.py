@@ -75,7 +75,7 @@ def run(directory):
     command = ["bwrap", "--unshare-all", "--share-net", "--die-with-parent", "--new-session", "--ro-bind", "/", "/",
                "--tmpfs", "/home", "--tmpfs", "/tmp", "--tmpfs", "/run", "--bind", str(directory), "/mnt",
                "--proc", "/proc", "--dev", "/dev", "--dir", "/tmp/.X11-unix", "--ro-bind", f"/tmp/.X11-unix/X{number}",
-               f"/tmp/.X11-unix/X{number}", "--dir", "/home/iy/.codex"]
+               f"/tmp/.X11-unix/X{number}", "--dir", str(Path.home() / ".codex")]
     for name in ("sessions", "archived_sessions", "rollout-migrations"):
         command += ["--ro-bind", str(Path.home() / ".codex" / name), str(Path.home() / ".codex" / name)]
     if Path("/run/systemd/resolve").is_dir():

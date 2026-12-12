@@ -1,132 +1,26 @@
-# Codex Project Session Browser
+<h1 align="center">Codex Project Session Browser</h1>
+<p align="center"><strong>Linux · Rust 소스 패치 · 프로젝트별 대화 탐색</strong></p>
 
-## 2026-11-05 Codex 0.166.0 호환성 복구
-
-0.166.0에서 바뀐 세션 선택기 구조에 프로젝트 탐색과 새 대화 기능을 맞췄다. 별도 Codex 홈에서 프로젝트 목록·진입·번호순 정렬·새 대화 시작 경로를 검증했고, 기존 공유 대화용 실행본은 별도로 유지한다. 이 버전의 패치는 `patches/manifest.tsv`에 등록되어 업데이트 관리자가 검증할 수 있다.
-
-## 2026-10-30 데스크톱 동기화 최적화
-
-제목 동기화와 화면 정렬 인덱스가 같은 CLI 번호 계산을 최대 15초 동안 공유한다. 계정·프로젝트·번호 정책·관리 런타임 변경 시에는 바로 다시 계산하고, 기존 쓰기 직전 검사를 유지한다. 동일한 사이드바 캐시 저장과 상태 로그도 생략한다. 실제 목록 비교 결과와 적용 범위는 [최적화 검증 기록](docs/desktop-optimization.md)을 참고한다.
-
-## Shared CLI / desktop conversation numbers
-
-For an existing managed GJC/Codex resume catalogue, `install-desktop-numbering.sh`
-can mirror its final conversation numbers and project order into the existing desktop app:
-
-```sh
-bash install-desktop-numbering.sh --caller-thread-id EXISTING_LOCAL_CODEX_TASK_UUID
-```
-
-This uses the current managed runtime selected by
-`~/.local/share/gjc-shared-session/runtime.json` and its existing resume
-organization policy. It does not allocate a second set of numbers or edit the
-CLI catalogue, conversation bodies, working directories, project memberships,
-shared-connection registry, or audited model executable. Legacy GJC-only rows
-reserve their CLI numbers but are not invented as desktop conversations.
-
-The service calls the running app's supported title tool through its private
-local socket. Only local conversations with matching project and execution
-directory are updated, and their current title text is preserved after the
-numeric prefix. App unavailability, changed policy, unsupported tooling, and
-incomplete metadata defer changes rather than guessing. The previous independent
-number-allocation service is disabled to prevent competing writers. Updates to
-the managed GJC runtime are resolved on the next poll; app restarts rediscover
-the private socket. An incompatible update stops synchronization safely instead
-of modifying runtime safety checks.
-
-Desktop titles use the compact `4.Title` form, while the CLI keeps its existing
-display format and numeric sorting. The desktop renderer interprets `4. Title`
-as a Markdown list and removes its marker; removing that one space keeps the
-number visible without changing the app binary or inserting hidden characters.
-A private `desktop-numbering-titles.json` records formatting intent before the
-title API call so names beginning with digits, such as `3DGS` or `2.5 version`,
-are preserved across retries and restarts. This is not a second number allocator;
-the CLI snapshot remains the only source of numbers. Private app-tool sockets
-are rediscovered in both current `codex-app-tools` and older `codex-browser-use`
-locations after app updates or restarts.
-Compressed `.jsonl.zst` archives are recognized even when the native metadata
-still points to their former `.jsonl` path; the synchronizer never reads or
-decompresses conversation history to rename a title.
-
-The installed service enables `--sort-projects` for **unlinked Codex projects**: it selects the app's supported
-manual sort mode and applies the CLI's numeric order using
-`move_thread_to_project` with the **same existing project** and `beforeThreadId`.
-This path changes only placement, not membership or execution directories. The
-daemon rechecks project/cwd, pinned and custom-section state before each move;
-scope changes defer sorting. Pinned and custom-section conversations are never
-moved. Hidden, archived and unmanaged IDs remain in the app's saved order rather
-than being deleted. Already sorted managed subsequences produce no more writes.
-New conversations, archives and number changes are reflected on later polls.
-
-**The title worker defers ChatGPT-linked project ordering.** Their visible
-UI uses a separate account-owned `linked:` order containing unified entry keys.
-The supported same-project placement tool changes only the hidden native
-counterpart, not that linked list. The worker detects `chatGptBacking` and reports
-`orderingDeferred` instead of claiming success, altering membership, or writing
-the app's live state file. Number/title synchronization continues. A separate
-app-side integration is provided separately below; native stored-order tests
-alone do not verify their visible UI.
-
-For linked project lists, the optional `install-desktop-app-numbering.sh` installs
-a complete, version-matched user-local desktop copy and a read-only renderer
-index. It uses the existing CLI numbers, validates account/project/thread/title,
-and sorts only the managed rows in the default linked project sidebar. Recents,
-stored membership, execution directories and shared CLI safety checks are not
-changed. The official installed app files are preserved. Activation uses the
-normal `chatgpt` desktop launcher on the next full app start; running tasks are
-never terminated by this installer.
-
-Package file watchers, a retry timer and a launch-time check prepare compatible
-updates. Each newly built candidate must pass a real-project sidebar check in an
-isolated profile before promotion. A structurally incompatible update uses the
-official app and emits a notification. Future source changes cannot be guaranteed
-compatible. See [desktop deployment and actual-project verification](docs/desktop-deployment.md).
-
-**The app shares its manual/recent sort setting between project chats, Recents,
-Codex and Work.** Enabling numeric project ordering therefore also puts Recents
-in manual mode; pinned sorting and project-folder ordering are not changed.
-Running the Python worker without `--sort-projects` keeps title-only behavior.
-If an older app does not expose same-project `beforeThreadId`, sorting pauses
-safely while title synchronization continues. No live Electron state file or app
-binary is directly overwritten. CLI numeric sorting remains unchanged. Gaps in
-desktop numbers are expected when the CLI also contains GJC-only conversations.
-Different project memberships are left untouched.
-
-Inspect or stop the integration with:
-
-```sh
-systemctl --user status codex-project-session-browser-desktop-numbering.service
-journalctl --user -u codex-project-session-browser-desktop-numbering.service -n 20
-systemctl --user disable --now codex-project-session-browser-desktop-numbering.service
-```
-
-Unit regressions use temporary fixtures and a local fake app socket:
-
-```sh
-python3 -m unittest discover -s tests -p 'test_desktop_numbering.py'
-python3 -m unittest discover -s tests -p 'test_desktop_ordering*.py'
-~/.local/share/gjc-shared-session/bun --no-install test tests/export-resume-numbering.test.ts
-```
+`codex resume`을 열면 프로젝트를 먼저 고르고 그 안에서 대화를 이어갈 수 있습니다. 같은 프로젝트에 연결된 여러 폴더의 대화를 함께 보여주고, 제목 앞의 숫자는 1, 2, 10 순으로 정렬합니다.
 
 [![validate](https://github.com/yr99032536-hue/codex-project-session-browser/actions/workflows/validate.yml/badge.svg)](https://github.com/yr99032536-hue/codex-project-session-browser/actions/workflows/validate.yml)
 
-OpenAI Codex CLI의 기존 `codex resume` 화면을 그대로 사용하면서, 대화 세션을 Codex Desktop 프로젝트별로 묶어 보여주는 비공식 소스 패치 및 업데이트 관리자입니다. Desktop 메타데이터가 없거나 연결되지 않은 세션은 기존 작업 디렉터리 기준으로 안전하게 폴백합니다.
+[화면 사용법](#화면-사용법) · [설치 요구 사항](#설치-요구-사항) · [설치](#설치) · [제거](#제거) · [문제 해결](docs/troubleshooting.md)
 
-## 한 줄 요약
+## 프로젝트를 고르는 흐름
 
-기존 Codex CLI를 다른 프로그램으로 대체하지 않고, 네이티브 TUI 안에 다음 탐색 단계를 추가합니다.
-
-```text
-codex resume
-  └─ Desktop 프로젝트 + 경로 폴백 목록
-       └─ 선택한 프로젝트의 대화 세션 목록
-            ├─ ＋ 새 대화 시작
-            └─ 기존 대화 세션들
+```mermaid
+flowchart TD
+  A["codex resume"] --> B{"Desktop 프로젝트에 연결됨?"}
+  B -->|예| C["프로젝트 ID로 묶기"]
+  B -->|아니요| D["작업 폴더로 묶기"]
+  C --> E["프로젝트 선택"]
+  D --> E
+  E --> F["선택한 폴더에서 새 대화"]
+  E --> G["기존 대화 이어가기"]
 ```
 
-## 왜 만들었나
-
-Codex Desktop 앱은 대화 세션을 프로젝트 단위로 정리해서 보여주지만, 기본 Codex CLI의 `resume` 목록은 세션을 한 화면에 나열합니다. 세션이 많아지면 같은 프로젝트에서 진행한 대화를 찾기 어렵기 때문에, CLI의 원래 화면과 키 조작은 유지하면서 프로젝트 폴더를 한 단계 먼저 보여주도록 만들었습니다.
+이 프로젝트는 **비공식 Codex CLI 소스 패치**입니다. 설치기가 현재 CLI 버전에 맞는 공식 소스 태그를 받아 로컬에서 빌드합니다. 자동 번호 부여와 데스크톱 제목 동기화는 별도로 설정할 수 있습니다. 빌드 캐시에 수십 GB가 필요할 수 있으니 [설치 요구 사항](#설치-요구-사항)을 먼저 확인하세요.
 
 ## 이 도구가 하는 일
 
@@ -145,17 +39,9 @@ Codex Desktop 앱은 대화 세션을 프로젝트 단위로 정리해서 보여
 - 공식 호스트, `rg`, `bwrap` 등의 런타임 구성 요소가 누락됐는지 검사하고 복구합니다.
 - 패치를 적용할 수 없는 새 버전에서는 불완전한 커스텀 바이너리 대신 공식 Codex CLI로 안전하게 대체합니다.
 
-## 이 도구가 아닌 것
+## 적용 방식
 
-| 구분 | 설명 |
-| --- | --- |
-| 별도 플러그인 | 아닙니다. 현재 Codex CLI에는 이 화면을 교체하는 일반 플러그인 지점이 없어 Rust 소스를 패치합니다. |
-| 별도 세션 선택 프로그램 | 아닙니다. Python, FZF, 새 터미널 창을 사용하지 않습니다. |
-| 새로운 CLI 명령어 | 아닙니다. 계속 `codex resume`를 사용합니다. |
-| Codex 전체 포크 배포판 | 아닙니다. 패치와 빌드 관리자만 배포하며 공식 소스 태그에서 로컬 빌드합니다. |
-| 세션 동기화 도구 | 아닙니다. 대화를 업로드하거나 Desktop 앱과 별도 동기화를 수행하지 않습니다. |
-| 프로젝트 편집기 | 아닙니다. Desktop 상태를 읽기만 하며 프로젝트 이름, 폴더, 연결 정보를 수정하지 않습니다. |
-| 클라우드 ChatGPT 프로젝트 브라우저 | 아닙니다. 현재는 이 컴퓨터의 Codex Desktop 로컬 프로젝트를 대상으로 합니다. |
+CLI 내부의 세션 선택 화면을 수정하므로 기존 `codex resume` 명령과 키 조작을 그대로 사용합니다. 기본 탐색 기능은 이 컴퓨터의 Desktop 메타데이터를 읽으며 프로젝트 이름이나 폴더 연결을 바꾸지 않습니다. 번호 동기화가 제목과 표시 순서에 미치는 영향은 아래 [데스크톱 연동과 변경 기록](#데스크톱-연동과-변경-기록)에 정리했습니다.
 
 ## 화면 사용법
 
@@ -388,6 +274,121 @@ codex update
 - 호환 목록의 모든 버전에서 깨끗한 공식 태그에 패치 적용 확인
 - 격리된 가짜 홈에서 설치 → 실행 → 제거 흐름 확인
 - GitHub Actions에서 셸 구문과 패치 적용 가능 여부 자동 검사
+
+## 데스크톱 연동과 변경 기록
+
+<details>
+<summary>버전별 호환성, 번호 동기화, 데스크톱 적용 범위 펼치기</summary>
+
+### 2026-11-05 Codex 0.166.0 호환성 복구
+
+0.166.0에서 바뀐 세션 선택기 구조에 프로젝트 탐색과 새 대화 기능을 맞췄다. 별도 Codex 홈에서 프로젝트 목록·진입·번호순 정렬·새 대화 시작 경로를 검증했고, 기존 공유 대화용 실행본은 별도로 유지한다. 이 버전의 패치는 `patches/manifest.tsv`에 등록되어 업데이트 관리자가 검증할 수 있다.
+
+### 2026-10-30 데스크톱 동기화 최적화
+
+제목 동기화와 화면 정렬 인덱스가 같은 CLI 번호 계산을 최대 15초 동안 공유한다. 계정·프로젝트·번호 정책·관리 런타임 변경 시에는 바로 다시 계산하고, 기존 쓰기 직전 검사를 유지한다. 동일한 사이드바 캐시 저장과 상태 로그도 생략한다. 실제 목록 비교 결과와 적용 범위는 [최적화 검증 기록](docs/desktop-optimization.md)을 참고한다.
+
+### Shared CLI / desktop conversation numbers
+
+For an existing managed GJC/Codex resume catalogue, `install-desktop-numbering.sh`
+can mirror its final conversation numbers and project order into the existing desktop app:
+
+```sh
+bash install-desktop-numbering.sh --caller-thread-id EXISTING_LOCAL_CODEX_TASK_UUID
+```
+
+This uses the current managed runtime selected by
+`~/.local/share/gjc-shared-session/runtime.json` and its existing resume
+organization policy. It does not allocate a second set of numbers or edit the
+CLI catalogue, conversation bodies, working directories, project memberships,
+shared-connection registry, or audited model executable. Legacy GJC-only rows
+reserve their CLI numbers but are not invented as desktop conversations.
+
+The service calls the running app's supported title tool through its private
+local socket. Only local conversations with matching project and execution
+directory are updated, and their current title text is preserved after the
+numeric prefix. App unavailability, changed policy, unsupported tooling, and
+incomplete metadata defer changes rather than guessing. The previous independent
+number-allocation service is disabled to prevent competing writers. Updates to
+the managed GJC runtime are resolved on the next poll; app restarts rediscover
+the private socket. An incompatible update stops synchronization safely instead
+of modifying runtime safety checks.
+
+Desktop titles use the compact `4.Title` form, while the CLI keeps its existing
+display format and numeric sorting. The desktop renderer interprets `4. Title`
+as a Markdown list and removes its marker; removing that one space keeps the
+number visible without changing the app binary or inserting hidden characters.
+A private `desktop-numbering-titles.json` records formatting intent before the
+title API call so names beginning with digits, such as `3DGS` or `2.5 version`,
+are preserved across retries and restarts. This is not a second number allocator;
+the CLI snapshot remains the only source of numbers. Private app-tool sockets
+are rediscovered in both current `codex-app-tools` and older `codex-browser-use`
+locations after app updates or restarts.
+Compressed `.jsonl.zst` archives are recognized even when the native metadata
+still points to their former `.jsonl` path; the synchronizer never reads or
+decompresses conversation history to rename a title.
+
+The installed service enables `--sort-projects` for **unlinked Codex projects**: it selects the app's supported
+manual sort mode and applies the CLI's numeric order using
+`move_thread_to_project` with the **same existing project** and `beforeThreadId`.
+This path changes only placement, not membership or execution directories. The
+daemon rechecks project/cwd, pinned and custom-section state before each move;
+scope changes defer sorting. Pinned and custom-section conversations are never
+moved. Hidden, archived and unmanaged IDs remain in the app's saved order rather
+than being deleted. Already sorted managed subsequences produce no more writes.
+New conversations, archives and number changes are reflected on later polls.
+
+**The title worker defers ChatGPT-linked project ordering.** Their visible
+UI uses a separate account-owned `linked:` order containing unified entry keys.
+The supported same-project placement tool changes only the hidden native
+counterpart, not that linked list. The worker detects `chatGptBacking` and reports
+`orderingDeferred` instead of claiming success, altering membership, or writing
+the app's live state file. Number/title synchronization continues. A separate
+app-side integration is provided separately below; native stored-order tests
+alone do not verify their visible UI.
+
+For linked project lists, the optional `install-desktop-app-numbering.sh` installs
+a complete, version-matched user-local desktop copy and a read-only renderer
+index. It uses the existing CLI numbers, validates account/project/thread/title,
+and sorts only the managed rows in the default linked project sidebar. Recents,
+stored membership, execution directories and shared CLI safety checks are not
+changed. The official installed app files are preserved. Activation uses the
+normal `chatgpt` desktop launcher on the next full app start; running tasks are
+never terminated by this installer.
+
+Package file watchers, a retry timer and a launch-time check prepare compatible
+updates. Each newly built candidate must pass a real-project sidebar check in an
+isolated profile before promotion. A structurally incompatible update uses the
+official app and emits a notification. Future source changes cannot be guaranteed
+compatible. See [desktop deployment and actual-project verification](docs/desktop-deployment.md).
+
+**The app shares its manual/recent sort setting between project chats, Recents,
+Codex and Work.** Enabling numeric project ordering therefore also puts Recents
+in manual mode; pinned sorting and project-folder ordering are not changed.
+Running the Python worker without `--sort-projects` keeps title-only behavior.
+If an older app does not expose same-project `beforeThreadId`, sorting pauses
+safely while title synchronization continues. No live Electron state file or app
+binary is directly overwritten. CLI numeric sorting remains unchanged. Gaps in
+desktop numbers are expected when the CLI also contains GJC-only conversations.
+Different project memberships are left untouched.
+
+Inspect or stop the integration with:
+
+```sh
+systemctl --user status codex-project-session-browser-desktop-numbering.service
+journalctl --user -u codex-project-session-browser-desktop-numbering.service -n 20
+systemctl --user disable --now codex-project-session-browser-desktop-numbering.service
+```
+
+Unit regressions use temporary fixtures and a local fake app socket:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_desktop_numbering.py'
+python3 -m unittest discover -s tests -p 'test_desktop_ordering*.py'
+~/.local/share/gjc-shared-session/bun --no-install test tests/export-resume-numbering.test.ts
+```
+
+</details>
 
 ## 추가 문서
 
