@@ -20,7 +20,7 @@ CLI가 계산한 번호를 읽기 전용 목록으로 전달하고, 연결형 �
 원본 `/usr/lib/chatgpt` 전체를 사용자 영역에 복사했다. 사본 위치는 다음과 같다.
 
 ```text
-/home/iy/.local/share/codex-project-picker/desktop-lab-20261029
+~/.local/share/codex-project-picker/desktop-lab-20261029
 ```
 
 `bwrap`의 별도 사용자·프로세스·네트워크·마운트 네임스페이스에서 실행했다. 실제 `/home`과 `/run`, `/tmp`는 가리고, 전용 `HOME`, `CODEX_HOME`, 앱 사용자 데이터 및 XDG 경로만 제공했다. 환경 변수를 제한했고 로그인·인증 파일은 복사하지 않았다. 화면은 별도 인증을 쓰는 Xephyr에서 실행했으며 시험 종료 후 사본 프로세스와 중첩 화면을 종료했다.
