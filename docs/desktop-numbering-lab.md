@@ -9,7 +9,7 @@ CLI가 계산한 번호를 읽기 전용 목록으로 전달하고, 연결형 �
 - `desktop_numeric_sort.mjs`: UUID·프로젝트·로컬 호스트·정확한 제목이 일치하는 항목만 정렬한다. 숫자로 시작하는 일반 제목을 관리 대상으로 추측하지 않는다.
 - `desktop_renderer_index.py`: 기존 CLI 내보내기와 앱 메타데이터를 대조한다. 고정 및 사용자 섹션의 대화, 소속이나 작업 폴더가 다른 대화, 제목 동기화가 아직 끝나지 않은 대화는 제외한다. `list_threads`만 호출하며 제목·설정·소속을 쓰지 않는다.
 - `desktop_lab.py`: 알려진 원본 ASAR 해시와 수정 위치를 확인한 뒤, 사용자 소유의 전용 사본에만 패치를 적용한다. 같은 버전의 모든 리소스를 보존하고 변경한 ASAR 항목의 무결성 정보를 갱신한다.
-- `desktop_lab_host.cjs`: 전용 테스트 환경에서만 실행되는 읽기 전용 번호 전달과 시험 계측이다. 이 파일은 운영용 브리지가 아니다.
+- `desktop_lab_host.cjs`는 전용 테스트 환경에서 번호를 읽어 전달하고 시험 결과를 수집한다.
 - `desktop_lab_probe.mjs`: 수정된 앱의 목록 함수 `T9n`과 선택자 `B9n`의 코드를 사용한다. 실제 React 및 컴파일러 메모 캐시로 합성 데이터를 갱신한다.
 - `desktop_lab_cli_fixtures.ts`: 설치된 CLI의 실제 `applyCatalogueProjects`와 공통 내보내기를 임시 카탈로그에 실행해 시험용 번호를 만든다.
 
@@ -80,4 +80,4 @@ python3 manager/desktop_lab.py patch LAB
 python3 manager/desktop_lab.py run LAB
 ```
 
-`LAB`는 전용 테스트 사본 경로다. `CALLER_UUID`는 읽기 전용 `list_threads` 호출을 수행하는 기존 대화 식별자다. 이 명령은 실제 앱에 대화를 만들지 않는다. Python, Bun, bwrap, Xephyr, xauth, xdotool이 필요한 로컬 실험 절차이며 일반 설치 경로가 아니다.
+전용 테스트 사본 경로를 `LAB`에 지정한다. `CALLER_UUID`는 읽기 전용 `list_threads` 호출에 사용할 기존 대화의 식별자다. 로컬 시험에는 Python, Bun, bwrap, Xephyr, xauth, xdotool이 필요하다.

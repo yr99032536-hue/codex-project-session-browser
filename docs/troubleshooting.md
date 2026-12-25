@@ -4,7 +4,7 @@
 
 `Unclassified conversation content kind: additional_content.codex_apps_open_page`는 원본 대화에 있는 Desktop의 열린 페이지 정보를 공유 변환기가 아직 분류하지 못했다는 뜻입니다. 세션 번호나 프로젝트 정렬의 오류, 또는 원본 대화의 손상을 뜻하지 않습니다.
 
-`patches/gjc-desktop-context.patch`는 메타데이터가 이 종류임을 명시한 내용을 과거 참고 자료로 감싸 보존합니다. 페이지 정보의 원래 텍스트를 유지하면서 현재 열린 페이지나 실행 지시가 아니라는 표시를 덧붙입니다. 함께 저장된 페이지 제어용 지시, 과거 클라이언트 시각, 중단 알림은 엔진 내부에만 둡니다.
+`patches/gjc-desktop-context.patch`는 과거 페이지 메타데이터에 참고 자료 표시를 붙여 원문을 보존합니다. 페이지 제어 지시, 당시의 클라이언트 시각, 중단 알림은 엔진 내부에만 둡니다.
 
 메타데이터 없는 사용자 메시지는 텍스트가 비슷하더라도 그대로 보존합니다. 알 수 없는 추가 컨텍스트, 지원하지 않는 미디어, 사용자가 작성한 권한 지시는 계속 차단합니다. 수정은 메모리의 공유 변환에만 적용하고, Codex 원본 파일·세션 ID·번호·저널 검증 해시는 변경하지 않습니다.
 
@@ -78,7 +78,7 @@ Desktop에서 세션이나 폴더 없이 만든 빈 로컬 프로젝트도 0 ses
 
 보관 세션, 원격 워크스페이스, 검색 중인 목록, fork 선택기에서는 표시하지 않습니다.
 
-Desktop 프로젝트에 폴더가 하나도 없어도 프로젝트 자체는 표시됩니다. 다만 CLI 새 세션에는 작업 디렉터리가 필요하므로, 이런 프로젝트 안에서는 기존 세션을 열 수 있지만 `＋ 새 대화 시작`은 표시되지 않습니다.
+폴더가 없는 Desktop 프로젝트에서는 기존 세션만 열 수 있습니다. 작업 디렉터리를 연결하면 `＋ 새 대화 시작`이 표시됩니다.
 
 ## 업데이트 후 공식 목록으로 돌아간 경우
 
@@ -157,8 +157,6 @@ readlink -f ~/.local/bin/codex
 결과가 `codex-project-session-browser/manager/dispatch.sh`인지 확인합니다.
 
 ## 번들 `zsh` 호환 경고
-
-다음 경고는 치명적인 오류가 아닙니다.
 
 ```text
 warning: bundled zsh is incompatible with this system; using the standard shell runtime
